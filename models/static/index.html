@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraudShield | Financial Fraud Detection System</title>
+    <meta name="description" content="FraudShield scores financial transactions for fraud with an XGBoost model.">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- Icon set (inline SVG so the app works offline) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+        <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/></symbol>
+        <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10"/></symbol>
+        <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7.5 12h9"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18L12 4Z"/><path d="M12 10v4.5M12 17v.01"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    </defs>
+</svg>
+
+<div class="app">
+
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#dashboard" aria-label="FraudShield home">
+            <svg class="icon brand-mark"><use href="#i-shield"/></svg>
+            <span class="brand-text">
+                <span class="brand-name">FraudShield</span>
+                <span class="brand-sub">Financial Fraud Detection System</span>
+            </span>
+        </a>
+
+        <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#dashboard" data-view="dashboard"><svg class="icon"><use href="#i-dashboard"/></svg>Dashboard</a>
+            <a class="nav-link" href="#transactions" data-view="transactions"><svg class="icon"><use href="#i-table"/></svg>Transaction Analysis</a>
+            <a class="nav-link" href="#detect" data-view="detect"><svg class="icon"><use href="#i-scan"/></svg>Fraud Detection</a>
+            <a class="nav-link" href="#about" data-view="about"><svg class="icon"><use href="#i-info"/></svg>About</a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="status" id="apiStatus"><span class="dot dot-wait"></span><span id="apiStatusText">Connecting to API…</span></div>
+        </div>
+    </aside>
+
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ===== Main ===== -->
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
+            <span class="topbar-brand"><svg class="icon"><use href="#i-shield"/></svg>FraudShield</span>
+        </header>
+
+        <main class="content">
+
+            <!-- ---------- Dashboard ---------- -->
+            <section class="view" id="view-dashboard" hidden>
+                <div class="page-head">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p class="muted" id="dashSubtitle">Model results on held-out transactions.</p>
+                    </div>
+                    <label class="field-inline">Dataset
+                        <select id="dashSplit">
+                            <option value="test">Test split</option>
+                            <option value="val">Validation split</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="dashBody"></div>
+            </section>
+
+            <!-- ---------- Transaction Analysis ---------- -->
+            <section class="view" id="view-transactions" hidden>
+                <div class="page-head">
+                    <div>
+                        <h1>Transaction Analysis</h1>
+                        <p class="muted" id="txSubtitle">Every transaction in the dataset, scored by the model.</p>
+                    </div>
+                </div>
+
+                <form class="filters panel" id="txFilters" autocomplete="off">
+                    <label class="field grow">Search account ID
+                        <span class="input-icon"><svg class="icon"><use href="#i-search"/></svg><input type="search" id="fSearch" placeholder="e.g. C1381975492"></span>
+                    </label>
+                    <label class="field">Model decision
+                        <select id="fDecision">
+                            <option value="all">All</option>
+                            <option value="fraud" selected>Flagged as fraud</option>
+                            <option value="legitimate">Legitimate</option>
+                        </select>
+                    </label>
+                    <label class="field">Type
+                        <select id="fType">
+                            <option value="all">All types</option>
+                            <option value="CASH_IN">Cash in</option>
+                            <option value="CASH_OUT">Cash out</option>
+                            <option value="DEBIT">Debit</option>
+                            <option value="PAYMENT">Payment</option>
+                            <option value="TRANSFER">Transfer</option>
+                        </select>
+                    </label>
+                    <label class="field">Sort by
+                        <select id="fSort">
+                            <option value="probability">Fraud probability</option>
+                            <option value="amount">Amount</option>
+                            <option value="step">Time step</option>
+                        </select>
+                    </label>
+                    <label class="field">Dataset
+                        <select id="fSplit">
+                            <option value="test">Test split</option>
+                            <option value="val">Validation split</option>
+                        </select>
+                    </label>
+                </form>
+
+                <div class="panel table-panel" id="txPanel"></div>
+            </section>
+
+            <!-- ---------- Fraud Detection ---------- -->
+            <section class="view" id="view-detect" hidden>
+                <div class="page-head">
+                    <div>
+                        <h1>Fraud Detection</h1>
+                        <p class="muted">Enter a transaction and the model returns its fraud probability.</p>
+                    </div>
+                </div>
+
+                <div class="detect-grid">
+                    <form class="panel form-panel" id="fraudForm" novalidate>
+                        <div class="form-head">
+                            <h2>Transaction details</h2>
+                            <div class="sample-btns">
+                                <button type="button" class="btn btn-ghost btn-sm" id="sampleFraud">Load a flagged transaction</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="sampleLegit">Load a legitimate one</button>
+                            </div>
+                        </div>
+                        <p class="hint" id="sampleNote">Sample buttons fill the form with a real transaction from the test split.</p>
+
+                        <fieldset>
+                            <legend>Transaction</legend>
+                            <div class="grid-2">
+                                <label class="field">Type
+                                    <select id="txn_type" required>
+                                        <option value="">Select type</option>
+                                        <option value="CASH_IN">Cash in</option>
+                                        <option value="CASH_OUT">Cash out</option>
+                                        <option value="DEBIT">Debit</option>
+                                        <option value="PAYMENT">Payment</option>
+                                        <option value="TRANSFER">Transfer</option>
+                                    </select>
+                                    <span class="err" data-for="txn_type"></span>
+                                </label>
+                                <label class="field">Amount ($)
+                                    <input type="number" id="amount" step="0.01" min="0" inputmode="decimal" required>
+                                    <span class="err" data-for="amount"></span>
+                                </label>
+                                <label class="field">Hour of day (0–23)
+                                    <input type="number" id="hours_day" step="1" min="0" max="23" inputmode="numeric" required>
+                                    <span class="err" data-for="hours_day"></span>
+                                </label>
+                                <label class="field">Sending to a new destination?
+                                    <select id="is_dest_new">
+                                        <option value="0">No, paid before</option>
+                                        <option value="1">Yes, first time</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Sender account</legend>
+                            <div class="grid-2">
+                                <label class="field">Balance before ($)
+                                    <input type="number" id="oldbalanceOrg" step="0.01" min="0" inputmode="decimal" required>
+                                    <span class="err" data-for="oldbalanceOrg"></span>
+                                </label>
+                                <label class="field">Balance after ($)
+                                    <input type="number" id="newbalanceOrig" step="0.01" min="0" inputmode="decimal" required>
+                                    <span class="err" data-for="newbalanceOrig"></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Destination account</legend>
+                            <div class="grid-2">
+                                <label class="field">Balance before ($)
+                                    <input type="number" id="oldbalanceDest" step="0.01" min="0" inputmode="decimal" required>
+                                    <span class="err" data-for="oldbalanceDest"></span>
+                                </label>
+                                <label class="field">Balance after ($)
+                                    <input type="number" id="newbalanceDest" step="0.01" min="0" inputmode="decimal" required>
+                                    <span class="err" data-for="newbalanceDest"></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Sender activity</legend>
+                            <div class="grid-2">
+                                <label class="field">Hours since last transaction
+                                    <input type="number" id="recency_hours" step="0.1" min="0" inputmode="decimal" required>
+                                    <span class="err" data-for="recency_hours"></span>
+                                </label>
+                                <label class="field">Transactions in last 24h
+                                    <input type="number" id="txn_count_24h" step="1" min="0" inputmode="numeric" required>
+                                    <span class="err" data-for="txn_count_24h"></span>
+                                </label>
+                            </div>
+                            <label class="check"><input type="checkbox" id="firstTxn"> This is the sender's first transaction (uses 1,000,000 hours, the dataset's value for no history)</label>
+                        </fieldset>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="predictBtn"><svg class="icon"><use href="#i-bolt"/></svg><span>Analyze transaction</span></button>
+                            <button type="reset" class="btn btn-ghost" id="resetBtn">Clear form</button>
+                        </div>
+                    </form>
+
+                    <aside class="result-col">
+                        <div class="panel result-panel" id="resultPanel" aria-live="polite"></div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- ---------- About ---------- -->
+            <section class="view" id="view-about" hidden>
+                <div class="page-head">
+                    <div>
+                        <h1>About FraudShield</h1>
+                        <p class="muted">Financial Fraud Detection System</p>
+                    </div>
+                </div>
+                <div id="aboutBody"></div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

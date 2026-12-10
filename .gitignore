@@ -1,0 +1,11 @@
+.env
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Large files that are created by the preprocessing scripts or downloaded from Kaggle
+fraud_detection.csv
+prepared_txn
+features.parquet
+splitted_DS/train.parquet
