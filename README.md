@@ -17,11 +17,16 @@
 
 ## How It Works
 
-1. Prepare PaySim data, engineer features, and split chronologically into train, validation, and test sets.
-2. Train an XGBoost classifier on 15 features; the API loads the saved model for scoring.
-3. Classify predictions with a fraud threshold of **0.8**; the dashboard reports analytics from included dataset splits.
-
-<img src="docs/screenshots/fraud-detection.png" alt="Transaction scoring interface" width="700">
+```mermaid
+flowchart LR
+    P["PaySim data"] --> F["Feature engineering"] --> S["Chronological split"] --> X["Train XGBoost"]
+    X -. "saved model" .-> API["FastAPI"]
+    T["Transaction input"] --> API
+    API --> R["/predict<br/>probability + decision"]
+    R -. optional .-> G["Groq explanation"]
+    V["Test / validation data"] --> API
+    API --> D["Dashboard analytics"]
+```
 
 ## Installation
 
@@ -51,6 +56,8 @@ Open `http://127.0.0.1:8000`; interactive API docs: `http://127.0.0.1:8000/docs`
 | `GET` | `/api/stats?split=test` | Dashboard metrics (`test` or `val`). |
 | `GET` | `/api/transactions` | Searchable, filterable transaction results. |
 | `GET` | `/api/sample?kind=fraud` | Sample transaction (`fraud` or `legitimate`). |
+
+<img src="docs/screenshots/fraud-detection.png" alt="Transaction scoring interface" width="700">
 
 ## Project Structure
 
