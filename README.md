@@ -13,7 +13,7 @@
 - Export held-out evaluation reports and transaction CSVs; review a persistent audit trail and local system status.
 - Optionally generate transaction explanations with Groq; predictions work without an API key.
 
-<img src="docs/screenshots/dashboard.png" alt="FraudShield dashboard" width="700">
+> **Screenshots:** The images currently under `docs/screenshots/` are legacy captures and do not show the current navigation or modules. They are omitted here to avoid presenting an outdated UI; run the app below to view the current interface.
 
 ## Tech Stack
 
