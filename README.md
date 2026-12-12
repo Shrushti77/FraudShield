@@ -9,7 +9,7 @@
 - Explore model-scored test and validation data in an interactive dashboard.
 - Optionally generate transaction explanations with Groq; predictions work without an API key.
 
-<img src="docs/screenshots/dashboard.png" alt="FraudShield dashboard" width="900">
+<img src="docs/screenshots/dashboard.png" alt="FraudShield dashboard" width="700">
 
 ## Tech Stack
 
@@ -21,7 +21,7 @@
 2. Train an XGBoost classifier on 15 features; the API loads the saved model for scoring.
 3. Classify predictions with a fraud threshold of **0.8**; the dashboard reports analytics from included dataset splits.
 
-<img src="docs/screenshots/fraud-detection.png" alt="Transaction scoring interface" width="900">
+<img src="docs/screenshots/fraud-detection.png" alt="Transaction scoring interface" width="700">
 
 ## Installation
 
