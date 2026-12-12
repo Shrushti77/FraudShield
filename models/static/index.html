@@ -6,7 +6,8 @@
     <title>FraudShield | Financial Fraud Detection System</title>
     <meta name="description" content="FraudShield scores financial transactions for fraud with an XGBoost model.">
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/static/style.css">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("fraudshield-theme") === "light" ? "light" : "dark"; } catch (_) { document.documentElement.dataset.theme = "dark"; }</script>
+    <link rel="stylesheet" href="/static/style.css?v=20261212-feature-suite">
 </head>
 <body>
 
@@ -15,11 +16,20 @@
     <defs>
         <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
         <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19.5h16M7 16V10m5 6V5m5 11v-8"/></symbol>
         <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10"/></symbol>
         <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7.5 12h9"/></symbol>
         <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></symbol>
         <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
         <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18L12 4Z"/><path d="M12 10v4.5M12 17v.01"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
+        <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.2-4.6 8.6m7-8.6 4.6 8.6M7.5 18h9"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l5 5V21H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M9 13h7m-7 4h7"/></symbol>
+        <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="2"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="2"/><path d="M7 7.3h.01M7 16.8h.01M11 7.3h6M11 16.8h6"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 19.5h16"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></symbol>
         <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
         <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></symbol>
@@ -31,7 +41,7 @@
 
     <!-- ===== Sidebar ===== -->
     <aside class="sidebar" id="sidebar">
-        <a class="brand" href="#dashboard" aria-label="FraudShield home">
+        <a class="brand" href="#home" aria-label="FraudShield home">
             <svg class="icon brand-mark"><use href="#i-shield"/></svg>
             <span class="brand-text">
                 <span class="brand-name">FraudShield</span>
@@ -40,13 +50,20 @@
         </a>
 
         <nav class="nav" aria-label="Main">
-            <a class="nav-link" href="#dashboard" data-view="dashboard"><svg class="icon"><use href="#i-dashboard"/></svg>Dashboard</a>
+            <a class="nav-link" href="#home" data-view="home"><svg class="icon"><use href="#i-shield"/></svg>Home</a>
+            <a class="nav-link" href="#overview" data-view="dashboard"><svg class="icon"><use href="#i-dashboard"/></svg>Dashboard</a>
+            <a class="nav-link" href="#policy" data-view="policy"><svg class="icon"><use href="#i-chart"/></svg>Decision Policy Lab</a>
             <a class="nav-link" href="#transactions" data-view="transactions"><svg class="icon"><use href="#i-table"/></svg>Transaction Analysis</a>
+            <a class="nav-link" href="#alerts" data-view="alerts"><svg class="icon"><use href="#i-bell"/></svg>Alerts & Investigations</a>
+            <a class="nav-link" href="#network" data-view="network"><svg class="icon"><use href="#i-network"/></svg>Network Investigator</a>
+            <a class="nav-link" href="#reports" data-view="reports"><svg class="icon"><use href="#i-file"/></svg>Reports & Audit</a>
+            <a class="nav-link" href="#system" data-view="system"><svg class="icon"><use href="#i-server"/></svg>System Status</a>
             <a class="nav-link" href="#detect" data-view="detect"><svg class="icon"><use href="#i-scan"/></svg>Fraud Detection</a>
             <a class="nav-link" href="#about" data-view="about"><svg class="icon"><use href="#i-info"/></svg>About</a>
         </nav>
 
         <div class="sidebar-foot">
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><svg class="icon theme-icon-moon"><use href="#i-moon"/></svg><svg class="icon theme-icon-sun"><use href="#i-sun"/></svg></button>
             <div class="status" id="apiStatus"><span class="dot dot-wait"></span><span id="apiStatusText">Connecting to API…</span></div>
         </div>
     </aside>
@@ -58,9 +75,48 @@
         <header class="topbar">
             <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
             <span class="topbar-brand"><svg class="icon"><use href="#i-shield"/></svg>FraudShield</span>
+            <button class="icon-btn mobile-theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Change color theme"><svg class="icon theme-icon-moon"><use href="#i-moon"/></svg><svg class="icon theme-icon-sun"><use href="#i-sun"/></svg></button>
         </header>
 
         <main class="content">
+
+            <!-- ---------- Home ---------- -->
+            <section class="view home-view" id="view-home" hidden>
+                <div class="home-hero">
+                    <div class="home-copy">
+                        <span class="home-kicker"><i></i> FRAUDSHIELD · MODEL WORKSPACE</span>
+                        <h1>Clarity for<br><em>every signal.</em></h1>
+                        <p>Investigate model scores, understand the evidence behind them, and tune the review threshold against held-out PaySim data.</p>
+                        <div class="home-actions">
+                            <a class="btn btn-primary" href="#overview">Open dashboard <svg class="icon"><use href="#i-arrow"/></svg></a>
+                            <a class="home-link" href="#detect">Score a transaction <span aria-hidden="true">↗</span></a>
+                        </div>
+                        <div class="home-note"><span class="home-note-mark">i</span><span>PaySim is a synthetic dataset. Historical evaluation results are separate from new transaction predictions.</span></div>
+                    </div>
+                    <div class="home-art">
+                        <div class="risk-atlas" id="homeRiskAtlas" aria-label="Historical PaySim risk field. Move the pointer to explore; select a tile to analyze that transaction.">
+                            <div class="risk-atlas-head"><span><i></i> RISK FIELD</span><span id="homeRiskAtlasSplit">LOADING SCORED DATA</span></div>
+                            <div class="risk-atlas-grid" aria-hidden="true"></div>
+                            <div class="risk-atlas-scene">
+                                <div class="risk-atlas-tiles" id="homeRiskAtlasTiles"><div class="risk-tile-skeleton"></div><div class="risk-tile-skeleton"></div><div class="risk-tile-skeleton"></div></div>
+                            </div>
+                            <div class="risk-atlas-footer"><span>SYNTHETIC PAYSIM · AMOUNT UNITS</span><span>MOVE TO EXPLORE · CLICK TO ANALYZE</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="home-section-head"><div><span class="home-kicker">A GROUNDED WORKFLOW</span><h2>From score to context.</h2></div><span class="muted">Explore the tools available in this workspace</span></div>
+                <div class="home-cards">
+                    <a class="home-card" href="#overview"><span class="home-card-index">01 / OVERVIEW</span><span class="home-card-icon"><svg class="icon"><use href="#i-dashboard"/></svg></span><h3>Review model results</h3><p>Explore historical results on the selected validation or test split.</p><span class="home-card-cta">Open dashboard <b>↗</b></span></a>
+                    <a class="home-card" href="#policy"><span class="home-card-index">02 / DECISION</span><span class="home-card-icon"><svg class="icon"><use href="#i-chart"/></svg></span><h3>Tune the review threshold</h3><p>Compare precision, recall, alert counts, and assumed cost on validation data.</p><span class="home-card-cta">Explore policy lab <b>↗</b></span></a>
+                    <a class="home-card" href="#transactions"><span class="home-card-index">03 / EXPLORE</span><span class="home-card-icon"><svg class="icon"><use href="#i-table"/></svg></span><h3>Find transaction context</h3><p>Search scored dataset rows, inspect uncalibrated model scores, and export filtered transactions.</p><span class="home-card-cta">Browse transactions <b>↗</b></span></a>
+                    <a class="home-card" href="#alerts"><span class="home-card-index">04 / REVIEW</span><span class="home-card-icon"><svg class="icon"><use href="#i-bell"/></svg></span><h3>Manage investigations</h3><p>Save flagged dataset rows to a persistent queue, assign owners and record review notes.</p><span class="home-card-cta">Open alert queue <b>↗</b></span></a>
+                    <a class="home-card" href="#network"><span class="home-card-index">05 / TRACE</span><span class="home-card-icon"><svg class="icon"><use href="#i-network"/></svg></span><h3>Explore account links</h3><p>Map observed counterparties and transaction evidence in the synthetic dataset.</p><span class="home-card-cta">Open network view <b>↗</b></span></a>
+                    <a class="home-card" href="#reports"><span class="home-card-index">06 / REPORT</span><span class="home-card-icon"><svg class="icon"><use href="#i-file"/></svg></span><h3>Export and audit</h3><p>Download split-level evaluation summaries and inspect persistent workspace events.</p><span class="home-card-cta">Open reports <b>↗</b></span></a>
+                </div>
+                <div class="home-bottom"><span><i></i> XGBOOST · EXPLAINABLE MODEL EVIDENCE</span><a href="#about">How this workspace works <span aria-hidden="true">↗</span></a></div>
+            </section>
+
+            <!-- ---------- Dashboard ---------- -->
 
             <!-- ---------- Dashboard ---------- -->
             <section class="view" id="view-dashboard" hidden>
@@ -76,7 +132,62 @@
                         </select>
                     </label>
                 </div>
+                <section class="dashboard-hero" aria-label="FraudShield product overview">
+                    <div class="hero-copy">
+                        <span class="hero-eyebrow"><i></i> FRAUD INTELLIGENCE · XGBOOST</span>
+                        <h2>See the signals behind the score.</h2>
+                        <p>Review held-out PaySim results, compare decision thresholds, or score a transaction.</p>
+                        <div class="hero-actions">
+                            <a class="btn btn-primary" href="#detect"><svg class="icon"><use href="#i-bolt"/></svg>Score a transaction</a>
+                            <a class="hero-secondary" href="#policy">Explore policy lab <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="risk-atlas" id="riskAtlas" aria-label="Historical transaction risk field. Move the pointer to explore; select a tile to analyze that transaction.">
+                            <div class="risk-atlas-head"><span><i></i> RISK FIELD</span><span id="riskAtlasSplit">LOADING SCORED DATA</span></div>
+                            <div class="risk-atlas-grid" aria-hidden="true"></div>
+                            <div class="risk-atlas-scene" id="riskAtlasScene">
+                                <div class="risk-atlas-tiles" id="riskAtlasTiles"><div class="risk-tile-skeleton"></div><div class="risk-tile-skeleton"></div><div class="risk-tile-skeleton"></div></div>
+                            </div>
+                            <div class="risk-atlas-footer"><span>SYNTHETIC PAYSIM · AMOUNT UNITS</span><span>MOVE TO EXPLORE · CLICK TO ANALYZE</span></div>
+                        </div>
+                    </div>
+                </section>
                 <div id="dashBody"></div>
+            </section>
+
+            <!-- ---------- Decision Policy Lab ---------- -->
+            <section class="view" id="view-policy" hidden>
+                <div class="page-head">
+                    <div>
+                        <h1>Decision Policy Lab</h1>
+                        <p class="muted">Explore how the fraud threshold changes review volume and held-out performance.</p>
+                    </div>
+                    <label class="field-inline">Evaluation split
+                        <select id="policySplit">
+                            <option value="val" selected>Validation · tune policy</option>
+                            <option value="test">Test · final evaluation</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="policy-note panel">
+                    <b>Thresholds change the decision, not the XGBoost model.</b>
+                    <span>Choose a threshold on validation data; use the test split only for final evaluation. Cost values are illustrative relative units, not financial estimates.</span>
+                </div>
+                <div class="policy-controls panel">
+                    <label class="field threshold-field" for="policyThreshold">
+                        <span>Model score threshold <output id="policyThresholdValue" for="policyThreshold">0.80</output></span>
+                        <input type="range" id="policyThreshold" min="0.05" max="0.95" step="0.05" value="0.80" disabled>
+                        <span class="range-labels"><span>More alerts · 0.05</span><span>Fewer alerts · 0.95</span></span>
+                    </label>
+                    <label class="field">False-alert cost units
+                        <input type="number" id="falsePositiveCost" min="0" max="10000" step="1" value="1">
+                    </label>
+                    <label class="field">Missed-fraud cost units
+                        <input type="number" id="falseNegativeCost" min="0" max="10000" step="1" value="10">
+                    </label>
+                </div>
+                <div id="policyBody"></div>
             </section>
 
             <!-- ---------- Transaction Analysis ---------- -->
@@ -86,6 +197,7 @@
                         <h1>Transaction Analysis</h1>
                         <p class="muted" id="txSubtitle">Every transaction in the dataset, scored by the model.</p>
                     </div>
+                    <button type="button" class="btn btn-ghost" id="txExport"><svg class="icon"><use href="#i-download"/></svg>Export filtered CSV</button>
                 </div>
 
                 <form class="filters panel" id="txFilters" autocomplete="off">
@@ -111,7 +223,7 @@
                     </label>
                     <label class="field">Sort by
                         <select id="fSort">
-                            <option value="probability">Fraud probability</option>
+                            <option value="probability">Fraud score</option>
                             <option value="amount">Amount</option>
                             <option value="step">Time step</option>
                         </select>
@@ -127,12 +239,57 @@
                 <div class="panel table-panel" id="txPanel"></div>
             </section>
 
+            <!-- ---------- Persistent alert management ---------- -->
+            <section class="view" id="view-alerts" hidden>
+                <div class="page-head"><div><h1>Alerts & Investigations</h1><p class="muted">A persistent local review queue created from model-flagged dataset transactions.</p></div></div>
+                <form class="filters panel" id="alertFilters" autocomplete="off">
+                    <label class="field grow">Search alerts<input type="search" id="alertSearch" placeholder="Account ID, note, owner, or alert number"></label>
+                    <label class="field">Status<select id="alertStatus"><option value="all">All statuses</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select></label>
+                    <label class="field">Dataset<select id="alertSplit"><option value="all">All splits</option><option value="test">Test</option><option value="val">Validation</option></select></label>
+                    <button class="btn btn-ghost" type="submit">Refresh queue</button>
+                </form>
+                <div id="alertSummary" class="alert-summary"></div>
+                <div id="alertBody" class="alert-list"></div>
+            </section>
+
+            <!-- ---------- Money-flow network investigator ---------- -->
+            <section class="view" id="view-network" hidden>
+                <div class="page-head"><div><h1>Network Investigator</h1><p class="muted">Explore observed sender–destination links in the selected PaySim split.</p></div></div>
+                <div class="network-note panel"><b>Association is not proof.</b><span>PaySim is synthetic. Shared accounts and model scores describe this dataset only; they do not establish coordinated fraud.</span></div>
+                <form class="filters panel" id="networkForm" autocomplete="off">
+                    <label class="field grow">Account ID<input type="search" id="networkAccount" list="networkAccountSuggestions" placeholder="e.g. C1381975492" minlength="2" required><datalist id="networkAccountSuggestions"></datalist></label>
+                    <label class="field">Dataset<select id="networkSplit"><option value="test">Test split</option><option value="val">Validation split</option></select></label>
+                    <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-search"/></svg>Explore account</button>
+                </form>
+                <div id="networkSummary"></div>
+                <div id="networkGraph" class="panel network-graph"></div>
+            </section>
+
+            <!-- ---------- Reports and audit trail ---------- -->
+            <section class="view" id="view-reports" hidden>
+                <div class="page-head"><div><h1>Reports & Audit</h1><p class="muted">Export held-out evaluation summaries and review persistent workspace events.</p></div></div>
+                <div class="report-controls panel">
+                    <label class="field">Evaluation split<select id="reportSplit"><option value="test">Test · final evaluation</option><option value="val">Validation · policy tuning</option></select></label>
+                    <button class="btn btn-ghost" type="button" id="downloadReport"><svg class="icon"><use href="#i-download"/></svg>Download evaluation CSV</button>
+                    <button class="btn btn-ghost" type="button" id="refreshAudit">Refresh audit trail</button>
+                </div>
+                <div id="reportBody"></div>
+                <div class="page-head audit-head"><div><h2>Recent audit events</h2><p class="muted">Scoring requests and alert lifecycle changes recorded by this app.</p></div></div>
+                <div id="auditBody" class="panel audit-list"></div>
+            </section>
+
+            <!-- ---------- Runtime status ---------- -->
+            <section class="view" id="view-system" hidden>
+                <div class="page-head"><div><h1>System Status</h1><p class="muted">Local API, model, data splits and persistence status.</p></div><button class="btn btn-ghost" id="refreshSystem" type="button">Refresh status</button></div>
+                <div id="systemBody"></div>
+            </section>
+
             <!-- ---------- Fraud Detection ---------- -->
             <section class="view" id="view-detect" hidden>
                 <div class="page-head">
                     <div>
                         <h1>Fraud Detection</h1>
-                        <p class="muted">Enter a transaction and the model returns its fraud probability.</p>
+                        <p class="muted">Enter a transaction and the model returns an uncalibrated fraud score.</p>
                     </div>
                 </div>
 
@@ -248,6 +405,6 @@
     </div>
 </div>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=20261212-feature-suite"></script>
 </body>
 </html>

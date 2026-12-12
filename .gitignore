@@ -1,7 +1,10 @@
 .env
 venv/
+.venv/
 __pycache__/
 *.pyc
+*.sqlite3
+*.db
 .DS_Store
 
 # Large files that are created by the preprocessing scripts or downloaded from Kaggle
