@@ -1,159 +1,97 @@
 # FraudShield
 
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="FraudShield transaction analytics dashboard" width="100%">
-</p>
+**XGBoost-based transaction fraud detection with a FastAPI dashboard.**
 
-<p align="center"><strong>Every transaction has a pattern. Learn to spot the ones that don't fit.</strong></p>
+## Features
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-ML%20pipeline-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/XGBoost-Classifier-EC6B23?style=for-the-badge" alt="XGBoost">
-  <img src="https://img.shields.io/badge/FastAPI-REST%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
-</p>
+- Score transaction details with XGBoost and show a decision, risk band, and TreeSHAP feature contributions. Model scores are not empirically calibrated and should not be interpreted as real-world fraud probabilities. For API compatibility, some responses and CSVs retain the legacy `fraud_probability` field name; it contains an uncalibrated model score.
+- Engineer transaction features including amount, recency, account activity, destination novelty, and transaction type.
+- Explore model-scored test and validation data with searchable transactions and filtered CSV export.
+- Compare fraud thresholds with precision, recall, F1, a confusion matrix, and assumed review costs.
+- Save flagged dataset rows as persistent investigation cases with status, owner, and notes.
+- Inspect observed sender–destination links in a network view; PaySim associations are not proof of coordinated fraud.
+- Export held-out evaluation reports and transaction CSVs; review a persistent audit trail and local system status.
+- Optionally generate transaction explanations with Groq; predictions work without an API key.
 
-FraudShield is a transaction-risk analysis application built around an XGBoost classifier. It combines transaction feature engineering, a prediction API, and a dashboard for exploring model-scored test and validation data.
+> **Screenshots:** The images currently under `docs/screenshots/` are legacy captures and do not show the current navigation or modules. They are omitted here to avoid presenting an outdated UI; run the app below to view the current interface.
 
-**Important context:** the included PaySim dataset is synthetic. Dashboard analytics are based on the repository's included test and validation splits; the application does not connect to a live banking feed.
+## Tech Stack
 
-## Product tour
+**ML/data:** XGBoost, scikit-learn, pandas, NumPy, PyArrow · **API:** FastAPI, Pydantic, Uvicorn · **Storage:** SQLite (Python standard library) · **UI:** HTML, CSS, JavaScript · **Optional AI:** LangChain Groq
 
-<p align="center">
-  <img src="docs/screenshots/fraud-detection.png" alt="FraudShield fraud detection workflow" width="100%">
-  <br><sub>Transaction-level fraud risk prediction.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/transaction-analysis.png" alt="FraudShield transaction analysis" width="100%">
-  <br><sub>Explore model-scored transaction records.</sub>
-</p>
-
-## What it does
-
-- Scores a submitted transaction and returns a fraud probability and risk decision.
-- Builds model inputs from amount, log amount, recency, recent transaction count, destination novelty, time of day, account balances, and transaction-type indicators.
-- Serves dashboard statistics and searchable/filterable transaction records from the included test and validation data.
-- Provides sample fraud and legitimate transactions for trying the interface.
-- Can optionally request a natural-language explanation through Groq; core prediction does not require that optional key.
-
-## How the pieces connect
+## How It Works
 
 ```mermaid
-flowchart TD
-    A[PaySim source data] --> B[Preprocessing and feature engineering]
-    B --> C[Chronological train / validation / test splits]
-    C --> D[XGBoost training]
-    D --> E[Saved model artifact]
-    U[Transaction submitted in UI or API] --> F[FastAPI]
-    E --> F
-    F --> G[Feature preparation]
-    G --> H[Fraud probability and risk decision]
-    H --> I[Prediction response]
-    H -. optional .-> J[Groq explanation]
-    K[Included test / validation splits] --> L[Dashboard analytics API]
-    L --> M[Charts, filters and transaction table]
+flowchart LR
+    P["PaySim data"] --> F["Feature engineering"] --> S["Chronological split"] --> X["Train XGBoost"]
+    X -. "saved model" .-> API["FastAPI"]
+    T["Transaction input"] --> API
+    API --> R["/predict<br/>model score + decision"]
+    R -. optional .-> G["Groq explanation"]
+    V["Test / validation data"] --> API
+    API --> D["Dashboard analytics"]
 ```
 
-## Model inputs
+## Installation
 
-The training script uses these 15 engineered features:
-
-| Feature group | Inputs |
-|---|---|
-| Transaction amount | `amount`, `log_amount` |
-| Activity and timing | `recency_hours`, `txn_count_24h`, `hours_day` |
-| Destination context | `is_dest_new` |
-| Account balances | `oldbalanceOrg`, `newbalanceOrig`, `oldbalanceDest`, `newbalanceDest` |
-| Transaction type | `type_CASH_IN`, `type_CASH_OUT`, `type_DEBIT`, `type_PAYMENT`, `type_TRANSFER` |
-
-The training script configures an XGBoost classifier with 100 estimators, maximum depth 6, learning rate 0.1, and a class-imbalance weight calculated from the training labels. It reports ROC AUC, precision, and recall for train, validation, and test splits. The displayed decision threshold in that script is 0.8.
-
-## Technology
-
-| Area | Tools |
-|---|---|
-| Model | XGBoost, scikit-learn |
-| Data | pandas, NumPy, PyArrow, Parquet |
-| API | FastAPI, Pydantic, Uvicorn |
-| Interface | HTML, CSS, JavaScript |
-| Optional explanation | LangChain Groq |
-
-## Run locally
-
-**Prerequisite:** Python 3.10+.
+Requires **Python 3.10+**. From the repository root:
 
 ```bash
-git clone https://github.com/Shrushti77/FraudShield.git
-cd FraudShield
-
 python -m venv .venv
-# macOS / Linux
-source .venv/bin/activate
-# Windows PowerShell
-# .venv\Scripts\Activate.ps1
-
+source .venv/bin/activate          # macOS / Linux
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-To enable optional AI explanations, copy `.env.example` to `.env` and add your `GROQ_API_KEY`. Do not commit secrets.
+To enable AI explanations, copy `.env.example` to `.env` and set `GROQ_API_KEY`. Keep `.env` private.
 
-Start the API and dashboard:
+## Run
 
 ```bash
 python -m uvicorn models.main:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Interactive API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+Open `http://127.0.0.1:8000`; interactive API docs: `http://127.0.0.1:8000/docs`.
 
-## API reference
+> **Deployment scope:** this standalone demo has no user authentication or authorization. Run it only in a trusted local environment; do not expose the API or dashboard to an untrusted network without adding appropriate access controls and deployment hardening. The UI and API are intended to be same-origin.
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/predict` | Score one transaction |
-| `GET` | `/health` | Check API and model status |
-| `GET` | `/api/stats?split=test` | Dashboard metrics for `test` or `val` |
-| `GET` | `/api/transactions` | Searchable, filterable scored transactions |
-| `GET` | `/api/sample?kind=fraud` | Fetch a sample transaction (`fraud` or `legitimate`) |
+| `POST` | `/predict` | Score a transaction and return feature contributions. |
+| `GET` | `/health` | API, model, and score calibration status. |
+| `GET` | `/api/stats?split=test` | Dashboard metrics (`test` or `val`). |
+| `GET` | `/api/policy?split=val` | Compare thresholds against labelled split data. |
+| `GET` | `/api/transactions` | Searchable, filterable transaction results with stable split row indexes. |
+| `GET` | `/api/transactions/export.csv` | Export the current filter set as CSV. |
+| `GET` | `/api/alerts` | List persistent review cases. |
+| `POST` | `/api/alerts` | Add a model-flagged dataset row to the review queue. |
+| `PATCH` | `/api/alerts/{alert_id}` | Update case status, owner, or notes. |
+| `GET` | `/api/network?account=...` | Observed account counterparties for a selected dataset split. |
+| `GET` | `/api/network/accounts?q=...` | Search account IDs for the network investigator. |
+| `GET` | `/api/reports/summary` | Offline split-level evaluation report. |
+| `GET` | `/api/reports/evaluation.csv` | Download evaluation metrics as CSV. |
+| `GET` | `/api/audit` | Recent persisted scoring and investigation events. |
+| `GET` | `/api/system` | Local model, dataset, persistence and uptime status. |
+| `GET` | `/api/sample?kind=fraud` | Sample transaction (`fraud` or `legitimate`). |
 
-## Retrain the model
+## Validation and Limitations
 
-The repository includes the model artifact and the prepared train/validation/test Parquet splits needed to run the application.
+A final manual quality audit exercised prediction validation and model-score parity, TreeSHAP margin additivity, alert idempotence/audit updates, SQLite persistence across a fresh process, and representative transaction JSON/CSV filter parity. The dashboard’s ten views and theme toggle were smoke-tested in JSDOM; this is not a real-browser visual or responsive-layout test, and the checks are not an automated CI suite.
 
-To reproduce training from the source dataset:
+The included validation split contains 191,147 rows (PaySim steps 521–631) and the test split contains 89,466 rows (steps 632–743). The train split file is not included in this checkout, so training-data isolation and the saved model’s training provenance could not be independently verified here. The training script fits on its train split and evaluates validation/test separately. No empirical probability calibration has been performed; reports are offline labelled-dataset evaluations, and policy costs are assumed relative units rather than financial loss estimates.
 
-1. Download the [PaySim dataset](https://www.kaggle.com/datasets/ealaxi/paysim1).
-2. Place it in the repository root as `fraud_detection.csv`.
-3. Run the scripts in `preprocessing/` in their documented order to prepare the feature data and splits.
-4. Run:
-
-```bash
-python train_lr.py
-```
-
-The training script reads `splitted_DS/train.parquet`, `val.parquet`, and `test.parquet`, then saves the fitted classifier to `models/xboost_model.pkl`.
-
-## Repository map
+## Project Structure
 
 ```text
-models/
-  main.py                 FastAPI application and endpoints
-  xboost_model.pkl        Trained XGBoost model
-  static/                 Dashboard frontend
-preprocessing/            Data preparation and feature engineering
-splitted_DS/              Prepared train, validation and test splits
-train_lr.py               Model training and evaluation
-requirements.txt          Python dependencies
-docs/screenshots/         Product screenshots
+models/main.py             FastAPI app and API endpoints
+models/xboost_model.pkl    Trained XGBoost model
+models/static/             Dashboard frontend assets
+preprocessing/             Data preparation and feature engineering
+splitted_DS/                Included test and validation data
+train_lr.py                 XGBoost training script
+requirements.txt            Python dependencies
 ```
 
-## Limitations and responsible interpretation
+The included model and test/validation data are enough to run the app. Retraining requires the [PaySim dataset](https://www.kaggle.com/datasets/ealaxi/paysim1); place it at the repository root as `fraud_detection.csv`, run the scripts in `preprocessing/` in order, then run `python train_lr.py`.
 
-- PaySim is synthetic transaction data; performance on it does not establish performance on real financial traffic.
-- This is a demonstration and learning project, not a production fraud prevention system.
-- The dashboard visualises the included test and validation records; it is not a real-time streaming monitor.
-- Model predictions are risk estimates, not proof that a transaction is fraudulent. Thresholds and model quality need domain-specific validation before any operational use.
-- FraudShield builds on the upstream FinSecure-AI project by Jayesh Vishwakarma. Please review the upstream repository's licence and attribution requirements before redistribution.
-
----
-
-<p align="center"><strong>FraudShield — from transaction features to explainable risk exploration.</strong></p>
+> PaySim is synthetic data. FraudShield builds on FinSecure-AI by Jayesh Vishwakarma; review the upstream repository’s licensing before redistribution.
