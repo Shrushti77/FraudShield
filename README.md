@@ -57,8 +57,6 @@ Open `http://127.0.0.1:8000`; interactive API docs: `http://127.0.0.1:8000/docs`
 | `GET` | `/api/transactions` | Searchable, filterable transaction results. |
 | `GET` | `/api/sample?kind=fraud` | Sample transaction (`fraud` or `legitimate`). |
 
-<img src="docs/screenshots/fraud-detection.png" alt="Transaction scoring interface" width="700">
-
 ## Project Structure
 
 ```text
