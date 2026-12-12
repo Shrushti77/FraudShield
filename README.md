@@ -74,6 +74,12 @@ Open `http://127.0.0.1:8000`; interactive API docs: `http://127.0.0.1:8000/docs`
 | `GET` | `/api/system` | Local model, dataset, persistence and uptime status. |
 | `GET` | `/api/sample?kind=fraud` | Sample transaction (`fraud` or `legitimate`). |
 
+## Validation and Limitations
+
+A final manual quality audit exercised prediction validation and model-score parity, TreeSHAP margin additivity, alert idempotence/audit updates, SQLite persistence across a fresh process, and representative transaction JSON/CSV filter parity. The dashboard’s ten views and theme toggle were smoke-tested in JSDOM; this is not a real-browser visual or responsive-layout test, and the checks are not an automated CI suite.
+
+The included validation split contains 191,147 rows (PaySim steps 521–631) and the test split contains 89,466 rows (steps 632–743). The train split file is not included in this checkout, so training-data isolation and the saved model’s training provenance could not be independently verified here. The training script fits on its train split and evaluates validation/test separately. No empirical probability calibration has been performed; reports are offline labelled-dataset evaluations, and policy costs are assumed relative units rather than financial loss estimates.
+
 ## Project Structure
 
 ```text
